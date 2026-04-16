@@ -1,26 +1,109 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #FFFDF7;
+  --foreground: #5D4E37;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-picnic-pink: #F9B4C2;
+  --color-picnic-pink-light: #FDE2E8;
+  --color-picnic-pink-dark: #D4687A;
+  --color-picnic-red: #C0392B;
+  --color-picnic-red-light: #E8A09A;
+  --color-picnic-green: #7BBF73;
+  --color-picnic-green-light: #D4EDCF;
+  --color-picnic-green-dark: #5A9E52;
+  --color-picnic-yellow: #FDE68A;
+  --color-picnic-yellow-light: #FEF3C7;
+  --color-picnic-cream: #FFFDF7;
+  --color-picnic-brown: #8B6F47;
+  --color-picnic-brown-light: #A8896A;
+  --font-display: var(--font-pacifico);
+  --font-body: var(--font-quicksand);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Gingham (xadrez) pattern - inspired by the invitation */
+.bg-gingham {
+  background-color: #FDE2E8;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 20px,
+      rgba(249, 180, 194, 0.4) 20px,
+      rgba(249, 180, 194, 0.4) 40px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 20px,
+      rgba(249, 180, 194, 0.4) 20px,
+      rgba(249, 180, 194, 0.4) 40px
+    );
+}
+
+/* Wavy border for the main card */
+.wavy-border {
+  border-radius: 30px;
+  position: relative;
+}
+
+.wavy-border::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  background: white;
+  border-radius: 35px;
+  z-index: -1;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M100,10 Q120,0 130,10 Q140,20 160,10 Q180,0 190,10 Q200,20 190,40 Q200,50 190,60 Q200,70 190,80 Q200,90 190,100 Q200,110 190,120 Q200,130 190,140 Q200,150 190,160 Q200,170 190,180 Q200,190 190,190 Q180,200 160,190 Q140,200 130,190 Q120,200 100,190 Q80,200 70,190 Q60,200 40,190 Q20,200 10,190 Q0,180 10,160 Q0,150 10,140 Q0,130 10,120 Q0,110 10,100 Q0,90 10,80 Q0,70 10,60 Q0,50 10,40 Q0,20 10,10 Q20,0 40,10 Q60,0 70,10 Q80,20 100,10Z' fill='white'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M100,10 Q120,0 130,10 Q140,20 160,10 Q180,0 190,10 Q200,20 190,40 Q200,50 190,60 Q200,70 190,80 Q200,90 190,100 Q200,110 190,120 Q200,130 190,140 Q200,150 190,160 Q200,170 190,180 Q200,190 190,190 Q180,200 160,190 Q140,200 130,190 Q120,200 100,190 Q80,200 70,190 Q60,200 40,190 Q20,200 10,190 Q0,180 10,160 Q0,150 10,140 Q0,130 10,120 Q0,110 10,100 Q0,90 10,80 Q0,70 10,60 Q0,50 10,40 Q0,20 10,10 Q20,0 40,10 Q60,0 70,10 Q80,20 100,10Z' fill='white'/%3E%3C/svg%3E");
+  mask-size: cover;
+  -webkit-mask-size: cover;
+}
+
+/* Floating animation for decorative elements */
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(5deg); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-3deg); }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 4s ease-in-out infinite;
+}
+
+/* Success confetti animation */
+@keyframes confetti-fall {
+  0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+.animate-confetti {
+  animation: confetti-fall 3s ease-in forwards;
+}
+
+/* Pulse for the success checkmark */
+@keyframes pulse-soft {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
 }
