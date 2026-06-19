@@ -1,0 +1,193 @@
+"use client";
+
+import Link from "next/link";
+import AlbumHeader from "@/components/album-header";
+import AlbumFooter from "@/components/album-footer";
+import { useAlbumCart } from "@/lib/album-cart";
+import { priceFmt, pixPrice, COUPON } from "@/lib/album-products";
+
+export default function AlbumCartPage() {
+  const { items, subtotal, count, setQuantity, remove } = useAlbumCart();
+  const freeShipping = subtotal >= COUPON.min;
+  const toFreeShipping = Math.max(0, COUPON.min - subtotal);
+  const shippingFee = freeShipping ? 0 : 12.9;
+  const total = subtotal + shippingFee;
+
+  return (
+    <main className="min-h-screen">
+      <AlbumHeader />
+
+      <div className="mx-auto max-w-md px-5 py-6">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-br-yellow">
+          Carrinho
+        </p>
+        <h1 className="mt-1 font-display text-4xl tracking-wide text-cream">
+          Sua sacola
+        </h1>
+
+        {items.length === 0 ? (
+          <EmptyCart />
+        ) : (
+          <>
+            {/* Free shipping progress */}
+            {!freeShipping && (
+              <div className="mt-5 rounded-2xl border border-br-yellow/40 bg-gradient-to-br from-green-mid to-green-deep p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-br-yellow">
+                  Falta {priceFmt(toFreeShipping)} pro frete grátis
+                </p>
+                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-green-line/70">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#FFE875] to-br-yellow transition-all"
+                    style={{
+                      width: `${Math.min((subtotal / COUPON.min) * 100, 100)}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+            {freeShipping && (
+              <div className="mt-5 rounded-2xl border border-br-yellow/60 bg-gradient-to-br from-br-green-dark to-green-deep p-4 text-center">
+                <p className="font-display text-2xl tracking-wide text-br-yellow">
+                  🎉 Você ganhou frete grátis!
+                </p>
+              </div>
+            )}
+
+            <ul className="mt-4 space-y-3">
+              {items.map((item) => (
+                <li
+                  key={item.slug}
+                  className="flex gap-3 rounded-2xl border border-green-line bg-green-mid/50 p-3"
+                >
+                  <div
+                    className={`flex h-24 w-20 shrink-0 items-center justify-center rounded-xl border border-green-line bg-gradient-to-br ${item.bg} text-4xl`}
+                  >
+                    {item.emoji}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-br-yellow">
+                      {item.tag}
+                    </p>
+                    <p className="truncate font-display text-lg tracking-wide text-cream">
+                      {item.name}
+                    </p>
+
+                    <div className="mt-2 flex items-center justify-between">
+                      <div className="inline-flex items-center rounded-lg border border-green-line bg-green-deep">
+                        <button
+                          aria-label="Diminuir"
+                          onClick={() =>
+                            setQuantity(item.slug, item.quantity - 1)
+                          }
+                          className="px-3 py-1 text-cream/80 active:bg-green-mid"
+                        >
+                          −
+                        </button>
+                        <span className="w-7 text-center text-sm font-bold text-cream">
+                          {item.quantity}
+                        </span>
+                        <button
+                          aria-label="Aumentar"
+                          onClick={() =>
+                            setQuantity(item.slug, item.quantity + 1)
+                          }
+                          className="px-3 py-1 text-cream/80 active:bg-green-mid"
+                        >
+                          +
+                        </button>
+                      </div>
+                      <p className="font-display text-lg text-cream">
+                        {priceFmt(item.price * item.quantity)}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => remove(item.slug)}
+                      className="mt-2 text-[11px] uppercase tracking-widest text-cream/55 underline active:text-red-accent"
+                    >
+                      remover
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-6 rounded-2xl border border-green-line bg-green-mid/40 p-4 text-sm">
+              <Row label={`Subtotal (${count} itens)`} value={priceFmt(subtotal)} />
+              <Row
+                label="Frete"
+                value={freeShipping ? "Grátis" : priceFmt(shippingFee)}
+                accent={freeShipping}
+              />
+              <div className="my-3 border-t border-green-line/70" />
+              <div className="flex items-end justify-between">
+                <span className="text-cream/70">Total</span>
+                <span className="font-display text-3xl text-cream text-shadow-gold">
+                  {priceFmt(total)}
+                </span>
+              </div>
+              <p className="mt-1 text-right text-xs text-br-yellow">
+                ou {priceFmt(pixPrice(total))} no PIX
+              </p>
+            </div>
+
+            <Link
+              href="/album/checkout"
+              className="mt-5 flex w-full items-center justify-center rounded-xl bg-br-yellow py-4 font-bold uppercase tracking-wider text-green-deep active:scale-[0.99]"
+            >
+              Finalizar compra
+            </Link>
+            <Link
+              href="/album"
+              className="mt-2 block text-center text-xs uppercase tracking-widest text-cream/60 underline"
+            >
+              continuar comprando
+            </Link>
+          </>
+        )}
+      </div>
+
+      <AlbumFooter />
+    </main>
+  );
+}
+
+function Row({
+  label,
+  value,
+  accent,
+}: {
+  label: string;
+  value: string;
+  accent?: boolean;
+}) {
+  return (
+    <div className="flex items-center justify-between py-1">
+      <span className="text-cream/70">{label}</span>
+      <span className={accent ? "font-bold text-br-yellow" : "text-cream"}>
+        {value}
+      </span>
+    </div>
+  );
+}
+
+function EmptyCart() {
+  return (
+    <div className="mt-10 rounded-3xl border border-green-line bg-green-mid/40 p-8 text-center">
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-green-line bg-green-deep text-2xl">
+        🛒
+      </div>
+      <h2 className="mt-4 font-display text-2xl tracking-wide text-cream">
+        Sua sacola tá vazia
+      </h2>
+      <p className="mt-2 text-sm text-cream/70">
+        Bora montar seu kit pra Copa 2026.
+      </p>
+      <Link
+        href="/album"
+        className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-br-yellow py-3.5 font-bold uppercase tracking-wider text-green-deep active:scale-[0.99]"
+      >
+        Ver produtos
+      </Link>
+    </div>
+  );
+}
